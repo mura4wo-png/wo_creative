@@ -105,6 +105,9 @@ function getPostImage(post: PostItem): string | undefined {
   return post.imageUrl ?? ID_IMAGE_MAP[post.id]
 }
 
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8080'
+
 export function App() {
   const [posts, setPosts] = useState<PostItem[]>(DUMMY_POSTS)
   const [selectedCategory, setSelectedCategory] = useState<Category>('all')
@@ -118,7 +121,7 @@ export function App() {
   const [submitting, setSubmitting] = useState(false)
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/posts')
+    fetch(`${API_BASE_URL}/api/posts`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json() as Promise<ApiPost[]>
@@ -152,7 +155,7 @@ export function App() {
   }, [])
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/board')
+    fetch(`${API_BASE_URL}/api/board`)
       .then((res) => (res.ok ? (res.json() as Promise<BoardPost[]>) : []))
       .then((data) => setBoardPosts(data))
       .catch((err) => console.warn('掲示板の取得に失敗:', err))
@@ -164,7 +167,7 @@ export function App() {
 
     setSubmitting(true)
     try {
-      const res = await fetch('http://localhost:8080/api/board', {
+      const res = await fetch(`${API_BASE_URL}/api/board`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

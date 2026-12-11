@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import hakuryuaki from "./images/hakuryuaki.jpg"
 import './App.css'
 
@@ -16,7 +16,12 @@ type ApiPost = {
   imageColor: string;
 };
 
-
+type BoardPost = {
+  number: number;
+  author: string;
+  content: string;
+  postedAt?: string;
+};
 
 interface PostItem {
   id: number
@@ -179,7 +184,7 @@ export function App() {
   }
   const characters = ['すべて', 'アキ', 'ルナ']
 
-  const filteredPosts = DUMMY_POSTS.filter((post) => {
+  const filteredPosts = posts.filter((post) => {
     const matchCategory =
       selectedCategory === 'all' || post.category === selectedCategory
     const matchCharacter =
@@ -196,10 +201,7 @@ export function App() {
   const activeImageSrc = activePost ? getPostImage(activePost) : undefined
 
   return (
-      
-    
     <div className="site-wrapper">
-     
       <header className="site-header">
         <div className="container header-inner">
           <div>
@@ -375,13 +377,11 @@ export function App() {
               ))}
             </div>
           </div>
-          
-          
         </div>
-      
       )}
-       <div>
-          <section className="filter-box" style={{ marginTop: '28px' }}>
+
+      <div>
+        <section className="filter-box" style={{ marginTop: '28px' }}>
           <h2>自由掲示板</h2>
 
           <div style={{ display: 'grid', gap: '12px', marginTop: '12px' }}>
@@ -436,7 +436,7 @@ export function App() {
             </button>
           </form>
         </section>
-    </div>
+      </div>
     </div>
   )
 }

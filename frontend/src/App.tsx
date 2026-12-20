@@ -119,6 +119,7 @@ export function App() {
   const [boardAuthor, setBoardAuthor] = useState('')
   const [boardContent, setBoardContent] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [boardError, setBoardError] = useState<string | null>(null)
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/posts`)
@@ -156,10 +157,20 @@ export function App() {
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/api/board`)
-      .then((res) => (res.ok ? (res.json() as Promise<BoardPost[]>) : []))
-      .then((data) => setBoardPosts(data))
-      .catch((err) => console.warn('掲示板の取得に失敗:', err))
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`掲示板取得エラー: HTTP ${res.status}`)
+        return res.json() as Promise<BoardPost[]>
+      })
+      .then((data) => {
+        setBoardPosts(data)
+        setBoardError(null)
+      })
+      .catch((err) => {
+        console.warn('掲示板の取得に失敗:', err)
+        setBoardError(`掲示板を取得できません（${API_BASE_URL}/api/board）`)
+      })
   }, [])
+
 
   const handleBoardSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
